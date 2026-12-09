@@ -51,4 +51,4 @@ There are none that test behaviour. `ExampleUnitTest` asserts that 2 + 2 is 4 an
 
 The structure here, with a repository over a service and a ViewModel exposing state, is the same one [Doori](https://github.com/darkpandawarrior/Doori) uses, with Compose Multiplatform, Room and a tested offline path in place of LiveData and a live-only network call.
 
-Licensed under Apache-2.0, see `LICENSE`.
+Licensed under GPL v3, see `LICENSE`.
