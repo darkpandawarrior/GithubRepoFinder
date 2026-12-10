@@ -1,0 +1,57 @@
+name: Screenshots
+
+# Generic: copy this file as it is and change only the two values under `env`, and `runs-on` if CI runs elsewhere.
+#
+# The screen baselines are the pictures the CI runner draws, and CI compares them exactly.
+# A baseline recorded on a laptop differs from the runner's by a few glyph edges, so it is recorded here instead:
+# Actions, Screenshots, Run workflow, on the branch whose screens changed. The new images are committed back to that
+# branch. A push made with the workflow token starts no checks, so push an empty commit afterwards to start CI.
+# Measured 2026-12-10: recordings on separate runners were byte-identical, 33 of 33 images, so an unchanged screen
+# produces no diff and no commit.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASELINE_DIR: cmp-shared/screenshots           # where the record task writes the images, relative to the repo root
+  RECORD_TASK: :cmp-shared:recordRoborazziJvm    # the Gradle task that records them
+
+jobs:
+  record:
+    runs-on: macos-latest # the same image the blocking CI job runs on; the `env` context is not allowed in runs-on
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Record the baselines on the runner
+        run: ./gradlew "$RECORD_TASK" --no-daemon
+
+      - name: Commit the new baselines
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          if git diff --quiet -- "$BASELINE_DIR"; then echo "baselines unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$BASELINE_DIR"
+          git commit -m "test(screenshot): re-record the baselines on the CI runner"
+          git push origin HEAD:"${GITHUB_REF_NAME}"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: baselines
+          path: ${{ env.BASELINE_DIR }}/*.png
+          retention-days: 3

@@ -78,9 +78,11 @@ Trove is the showcase app of [kmp-toolkit](https://github.com/darkpandawarrior/k
 
 ```bash
 ./gradlew :cmp-shared:jvmTest                  # logic and SQLite tests
-./gradlew :cmp-shared:recordRoborazziJvm       # rewrite the screen baselines
+./gradlew :cmp-shared:verifyRoborazziJvm       # check the screens (on a Mac this allows 0.25% drift; CI allows none)
 ./gradlew assemble check                       # what CI runs (macOS runner)
 ```
+
+The screen baselines are the pictures the CI runner draws, so they are recorded there: Actions, Screenshots, Run workflow on your branch. It commits the new images back. A baseline recorded on a laptop would differ from the runner's by a few glyph edges and fail CI.
 
 Layout: `:cmp-shared` (screens, GitHub client, store), `:cmp-brand` (theme, typefaces, gem and wordmark), and one shell per platform: `:cmp-android`, `:cmp-desktop`, `:cmp-web`, `:cmp-ios`. Decisions and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 

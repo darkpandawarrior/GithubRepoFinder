@@ -154,6 +154,20 @@ kotlin {
 // `verifyRoborazziJvm` is the gate and runs in `check`.
 tasks.named("check") { dependsOn("verifyRoborazziJvm") }
 
+// The baselines are the pictures the CI runner draws (the "Screenshots" workflow records them and commits them back), and
+// the runner draws the same pixels every time. On CI the comparison is therefore exact. Anywhere else (a Mac on another
+// macOS than the runner's) the rasteriser differs a little, so the test is told it is not the gate. As a system property
+// and not a read of the environment inside the test, so Gradle sees it as an input and never reuses one verdict for the other.
+tasks.withType<Test>().configureEach {
+    systemProperty("trove.exactBaselines", providers.environmentVariable("CI").isPresent.toString())
+    // The baselines are what the test compares against, so they are an input. Without this, replacing them leaves the
+    // test UP-TO-DATE (or FROM-CACHE) and `verifyRoborazziJvm` passes without looking at one image.
+    inputs
+        .files(fileTree("screenshots"))
+        .withPropertyName("screenshotBaselines")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // The preview RENDERER, separate from the annotation above. A @Preview in shared code is drawn by
 // the ANDROID preview tooling, so this module needs an Android target and ui-tooling on its Android
 // runtime classpath — even though the previews themselves live in composeMain and compile for every

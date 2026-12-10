@@ -54,3 +54,14 @@ jobs:
 
       - name: Gradle
         run: ./gradlew assemble check
+
+      # A red screenshot check is only readable with the pictures: *_actual.png is what the runner drew,
+      # *_compare.png sits beside the baseline. Without this the log says "AssertionError" and nothing else.
+      - name: Keep the screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: cmp-shared/build/outputs/roborazzi
+          if-no-files-found: ignore
+          retention-days: 3

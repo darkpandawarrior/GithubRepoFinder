@@ -70,7 +70,9 @@ fun ResultsScreen(
             tick++
         }
     }
-    val remaining = remember(tick, state.loading, state.page) { app.limiter.remaining() }
+    // `state.result` is a key because a fast answer takes `loading` false -> true -> false between two frames, which leaves
+    // the other keys unchanged and the line one search behind until the next tick.
+    val remaining = remember(tick, state.loading, state.page, state.result) { app.limiter.remaining() }
     val waitSeconds = remember(tick, state.loading) { (app.limiter.waitMillis() + 999) / 1000 }
 
     Column(
