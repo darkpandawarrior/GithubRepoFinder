@@ -28,6 +28,9 @@ jobs:
         run: sw_vers; uname -a
       - name: Record baselines on the runner
         run: ./gradlew :cmp-shared:recordRoborazziJvm --no-daemon --continue
+      - name: Keep the first run's test results
+        if: always()
+        run: mkdir -p run1 && cp cmp-shared/build/test-results/jvmTest/*.xml run1/ && cp -R cmp-shared/screenshots run1/screenshots
       - name: Record a second time (determinism within one runner)
         if: always()
         run: |
@@ -41,4 +44,5 @@ jobs:
           path: |
             cmp-shared/screenshots/*.png
             cmp-shared/build/test-results/jvmTest/*.xml
+            run1/*.xml
           retention-days: 3
