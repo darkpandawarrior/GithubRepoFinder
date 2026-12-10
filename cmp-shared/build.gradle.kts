@@ -160,6 +160,12 @@ tasks.named("check") { dependsOn("verifyRoborazziJvm") }
 // and not a read of the environment inside the test, so Gradle sees it as an input and never reuses one verdict for the other.
 tasks.withType<Test>().configureEach {
     systemProperty("trove.exactBaselines", providers.environmentVariable("CI").isPresent.toString())
+    // The baselines are what the test compares against, so they are an input. Without this, replacing them leaves the
+    // test UP-TO-DATE (or FROM-CACHE) and `verifyRoborazziJvm` passes without looking at one image.
+    inputs
+        .files(fileTree("screenshots"))
+        .withPropertyName("screenshotBaselines")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // The preview RENDERER, separate from the annotation above. A @Preview in shared code is drawn by
