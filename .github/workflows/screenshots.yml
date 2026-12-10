@@ -21,7 +21,7 @@ env:
 
 jobs:
   record:
-    runs-on: macos-latest # the same image the blocking CI job runs on; the `env` context is not allowed in runs-on
+    runs-on: ubuntu-latest # the same OS family as the CI `build` job that verifies them; the `env` context is not allowed in runs-on
     steps:
       - uses: actions/checkout@v7
         with:
