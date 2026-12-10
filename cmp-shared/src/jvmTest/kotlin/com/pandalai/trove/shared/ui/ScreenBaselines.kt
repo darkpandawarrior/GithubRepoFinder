@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.pandalai.trove.shared.App
 import com.pandalai.trove.shared.AppContainer
 import com.pandalai.trove.shared.data.CommitLine
@@ -30,7 +31,6 @@ import com.pandalai.trove.shared.platform.MemoryServices
 import com.pandalai.trove.shared.theme.AppTheme
 import com.pandalai.trove.shared.theme.ThemeMode
 import com.siddharth.kmp.offlinesync.Clock
-import com.github.takahirom.roborazzi.RoborazziOptions
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
