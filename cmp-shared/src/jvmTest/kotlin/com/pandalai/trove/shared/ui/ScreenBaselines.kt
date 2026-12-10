@@ -353,7 +353,7 @@ class ScreenBaselines {
 
         /**
          * Share of pixels that may differ when the baselines are checked off CI. Measured 2026-12-10, the CI runner (macOS 26.7,
-         * arm64) against the Mac the first baselines came from (macOS 27): 34 images, 0.05% to 0.21% of pixels differ, by at
+         * arm64) against the Mac the first baselines came from (macOS 27): 34 images, 0.05% to 0.22% of pixels differ, by at
          * most 62 of 255 on a channel, and no image changes size. 0.25% passes that. CI itself allows nothing.
          */
         const val LocalDrift = 0.0025f
