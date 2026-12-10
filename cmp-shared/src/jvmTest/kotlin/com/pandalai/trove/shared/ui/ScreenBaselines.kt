@@ -30,7 +30,7 @@ import com.pandalai.trove.shared.platform.MemoryServices
 import com.pandalai.trove.shared.theme.AppTheme
 import com.pandalai.trove.shared.theme.ThemeMode
 import com.siddharth.kmp.offlinesync.Clock
-import io.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.RoborazziOptions
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
