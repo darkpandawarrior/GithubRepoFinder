@@ -74,8 +74,10 @@ fun DiscoverScreen(
             tick++
         }
     }
-    val remaining = remember(tick, state.loading) { app.limiter.remaining() }
-    val waitSeconds = remember(tick, state.loading) { (app.limiter.waitMillis() + 999) / 1000 }
+    // `state` is a key because a fast answer takes `loading` false -> true -> false between two frames, which leaves a
+    // `loading` key unchanged and the line one search behind until the next tick.
+    val remaining = remember(tick, state) { app.limiter.remaining() }
+    val waitSeconds = remember(tick, state) { (app.limiter.waitMillis() + 999) / 1000 }
     val yourTopics = remember(saved) { saved.topTopics() }
 
     LazyColumn(
