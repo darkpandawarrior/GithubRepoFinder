@@ -1,6 +1,6 @@
 name: Screenshots
 
-# Generic: copy this file as it is and change only the two values under `env`, and `runs-on` if CI runs elsewhere.
+# Generic: copy this file as it is and change only the two values under the job's `env`, and `runs-on` if CI runs elsewhere.
 #
 # The screen baselines are the pictures the CI runner draws, and CI compares them exactly.
 # A baseline recorded on a laptop differs from the runner's by a few glyph edges, so it is recorded here instead:
@@ -15,13 +15,14 @@ on:
 permissions:
   contents: write
 
-env:
-  BASELINE_DIR: cmp-shared/screenshots           # where the record task writes the images, relative to the repo root
-  RECORD_TASK: :cmp-shared:recordRoborazziJvm    # the Gradle task that records them
-
 jobs:
   record:
     runs-on: ubuntu-latest # the same OS family as the CI `build` job that verifies them; the `env` context is not allowed in runs-on
+    # Job-level, not workflow-level, so the family guard (kmp-build-logic scripts/ci-guard.py) can see
+    # the record task inside this job and compare its OS with the job that verifies.
+    env:
+      BASELINE_DIR: cmp-shared/screenshots           # where the record task writes the images, relative to the repo root
+      RECORD_TASK: :cmp-shared:recordRoborazziJvm    # the Gradle task that records them
     steps:
       - uses: actions/checkout@v7
         with:

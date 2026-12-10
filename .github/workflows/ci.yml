@@ -13,11 +13,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Family structural guards (actionlint, retired runners, PR concurrency, baseline OS parity) from
+  # kmp-build-logic. Its weekly family-audit.yml fails any repo that does not call this.
+  ci-guards:
+    uses: darkpandawarrior/kmp-build-logic/.github/workflows/ci-guards.yml@main
+
   # Fast leg on Linux: Android, JVM/desktop, wasm, the unit tests and the screenshot verify. Apple
   # targets cannot compile on a Linux host, so they are skipped here (ignoreDisabledTargets is already
   # set in gradle.properties) and the `ios` job below is what proves they compile.
   build:
     runs-on: ubuntu-latest
+    # verifies-baselines
     steps:
       - uses: actions/checkout@v7
         with:
