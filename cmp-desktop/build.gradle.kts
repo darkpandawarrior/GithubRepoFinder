@@ -19,12 +19,15 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "com.pandalai.githubrepofinder.desktop.MainKt"
+        mainClass = "com.pandalai.trove.desktop.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "GithubRepoFinder"
+            packageName = "Trove"
             packageVersion = "1.0.0"
+            macOS { iconFile.set(project.file("appicon/trove.icns")) }
+            windows { iconFile.set(project.file("appicon/trove.ico")) }
+            linux { iconFile.set(project.file("appicon/trove.png")) }
         }
     }
 }

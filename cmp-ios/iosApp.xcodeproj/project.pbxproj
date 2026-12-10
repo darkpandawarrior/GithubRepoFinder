@@ -10,6 +10,7 @@
 		1E620FF269A2E1644AE00CAC /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909AF486AF06350C217DB968 /* iOSApp.swift */; };
 		745C9D4609E01D7BC9179239 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A589F098711373D0735BFFF /* ContentView.swift */; };
 		7B4E90D6A1C25F3384EE10B9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C3A7F1204D8E6B9051AA27E4 /* PrivacyInfo.xcprivacy */; };
+		D1A5C0DE0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D1A5C0DE0000000000000002 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +19,7 @@
 		909AF486AF06350C217DB968 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		B1E4D804D295743EB2CE5D2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C3A7F1204D8E6B9051AA27E4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D1A5C0DE0000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +56,7 @@
 				8A589F098711373D0735BFFF /* ContentView.swift */,
 				B1E4D804D295743EB2CE5D2A /* Info.plist */,
 				C3A7F1204D8E6B9051AA27E4 /* PrivacyInfo.xcprivacy */,
+				D1A5C0DE0000000000000002 /* Assets.xcassets */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -118,6 +121,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7B4E90D6A1C25F3384EE10B9 /* PrivacyInfo.xcprivacy in Resources */,
+				D1A5C0DE0000000000000001 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -207,6 +211,7 @@
 		DBCE48C5DEF7FABE826379EF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -219,7 +224,7 @@
 					"$(SRCROOT)/../cmp-ios/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
 				INFOPLIST_FILE = iosApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "GithubRepoFinder";
+				INFOPLIST_KEY_CFBundleDisplayName = "Trove";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -227,7 +232,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pandalai.githubrepofinder.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandalai.trove.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -237,6 +242,7 @@
 		E6EA1FFAD23339C2BAEEF0AC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -249,7 +255,7 @@
 					"$(SRCROOT)/../cmp-ios/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
 				INFOPLIST_FILE = iosApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "GithubRepoFinder";
+				INFOPLIST_KEY_CFBundleDisplayName = "Trove";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -257,7 +263,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pandalai.githubrepofinder.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandalai.trove.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
