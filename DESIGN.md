@@ -1,115 +1,95 @@
-# GithubRepoFinder DESIGN.md (starter)
+# Trove DESIGN.md
 
 > Inherits: house design standard (AgentHarness skill `design-md`). This file wins on conflict.
-> Also inherits the shared token layer: kmp-toolkit `DESIGN.md` (present in `external/kmp-toolkit`
-> once its pin includes it). Spacing, sizes, shapes, elevation, motion and the adaptive ladder
-> already come from `external/kmp-toolkit/designsystem`.
-> This is a stub for a new app to fill in. Replace every "TBD" before shipping UI.
-> Dial: ENERGY TBD / RHYTHM TBD / MOTION TBD
+> Also inherits the shared token layer: kmp-toolkit `DESIGN.md`. Spacing, sizes, shapes, elevation,
+> motion and the adaptive ladder come from `external/kmp-toolkit/designsystem`.
+> The full product spec, with positioning, screens, states and accessibility targets, is
+> [docs/DESIGN.md](docs/DESIGN.md). This file is the short token sheet agents read before touching UI.
+> Dial: ENERGY 3 / RHYTHM 5 / MOTION 3
 
 ## Overview
 
-The template ships no brand. `App()` in
-`cmp-shared/src/composeMain/kotlin/com.pandalai.githubrepofinder/shared/App.kt` wraps the screens in a
-`AppTheme` (`shared/theme/Theme.kt`: Material 3 baseline light and dark schemes that follow the
-system, Android 12+ dynamic colour, and the toolkit `LocalReducedMotion`) over a Splash, Login, Home
-flow. A real app should state here, in two or three sentences, what it
-is, who uses it, and one specific visual reference. Avoid "modern, clean, premium".
-
-TBD (product, audience, reference).
+Trove keeps the GitHub repositories you want to come back to, with their READMEs, on your device. The
+reader is a developer who finds repositories faster than they read them, often on a bad connection.
+The visual reference is a library reading room, not a dashboard: warm paper, one cool ink, and a single
+gold object (the gem) that means "kept". References: Readwise Reader (long text, calm chrome), Things
+(one accent, strong list rows), Linear's issue list (dense rows that still breathe).
 
 ## Colors
 
-Currently the stock Material 3 baseline light and dark schemes; there are no custom colours in the template.
-Define the app palette as a `ColorScheme` in a theme file (for example
-`cmp-shared/src/composeMain/kotlin/<package>/theme/Theme.kt`) and fill this table from it with real
-values only:
+Source of truth: `cmp-brand/src/commonMain/kotlin/com/pandalai/trove/brand/TrovePalette.kt`. Two
+`ThemeSchemeSpec` values fed through the toolkit's theme API. Contrast ratios are pinned by
+`PaletteContrastTest`.
 
-| M3 role | Light | Dark |
+| Role | Day | Night |
 |---|---|---|
-| primary | TBD | TBD |
-| background | TBD | TBD |
-| surface | TBD | TBD |
-| error | TBD | TBD |
+| canvas | `#F6F4EF` | `#121311` |
+| surface | `#FFFFFF` | `#1A1B18` |
+| text | `#1B1A17` | `#ECEAE3` |
+| accent (verdigris) | `#0B6B63` | `#4FD1C0` |
+| keep (gold) | `#8F5F00` | `#F2B84B` |
+| danger | `#A3291E` | `#E2685C` |
 
-Rules to write once the palette exists: what primary is for (one main action per screen), what is
-forbidden, and the contrast target (WCAG AA 4.5:1). Toolkit primitives read only
-`MaterialTheme.colorScheme` roles, so the palette flows through them with no extra work.
+Rules: one filled accent button per screen. Gold means kept and nothing else. Status is a pill with a
+dot and a word. Text sits on canvas, surface or surfaceRaised, never on surfaceHighest.
 
 ## Typography
 
-Stock `MaterialTheme.typography` today. TBD (families, which roles use which, any bundled fonts).
-Toolkit primitives use headlineSmall, titleMedium, bodyMedium, bodySmall and labelSmall.
+Space Grotesk (Regular, Medium, Bold) for all text and JetBrains Mono (Regular) for figures, both SIL OFL
+and bundled in `cmp-brand` as Compose resources. The scale is the toolkit's Paper scale mapped onto
+Space Grotesk. Figures (counts, percentages, budgets) use `TextStyle.figures()`.
 
 ## Layout
 
-From the toolkit: `DesignTokens.Spacing` (4dp scale), `DesignTokens.Size`, and the adaptive ladder
-(`AdaptiveTheme`, `byWindow`, `byFormFactor`). Targets are Android, Desktop, iOS and Web from one
-shared Compose UI. TBD for app-specific breakpoints and density.
+Toolkit spacing (4dp scale) and the adaptive ladder. `AdaptiveNavigationShell` gives a bottom bar on
+compact windows and a rail on wider ones. Three tabs: Discover, Trove, Settings.
 
 ## Elevation & Depth
 
-Toolkit default: flat, 1dp outlined cards, floating layers only for menus and sheets. TBD if the app
-departs from that.
+Flat. A surface step plus a hairline, as in the toolkit. No shadows, no glow, no gradients on surfaces.
 
 ## Shapes
 
-Toolkit `DesignTokens.Shape` (8 to 24dp). TBD if the app defines its own `Shapes`.
+`TroveShapes` in `TroveTheme.kt`: 6, 10, 14, 18 and 24dp. Cards use the toolkit `Shape.card`.
 
 ## Components
 
-Start from the toolkit primitives (`SectionCard`, `PageHeader`, `TagChip`, `LoadingState`,
-`ErrorState`, `EmptyState`, `AdaptiveNavigationShell`, `ThemeController`) and the shell screens in
-`App.kt`. List app-specific components here as they appear.
+Toolkit primitives first. App components live in `ui/Components.kt`: `RepoRow`, `Monogram`,
+`LanguageBar`, `SyncChips`, `SyncStrip`, `RelativeBar`, `Stat`. Brand pieces live in `cmp-brand`:
+`TroveGem`, `TroveWordmark`, `TroveTheme`.
 
 ## Motion
 
-Toolkit motion buckets (90, 160, 240, 360 ms) and `screenEnter` / `screenExit`. TBD for anything
-beyond that.
+Only the toolkit scale: 120, 220 and 420 ms (`DesignTokens.Motion`), and `LocalReducedMotion`
+snapping every animation. Keep colours 220, language bars 420, screen enter and exit 220.
 
 ## Standards
 
-New apps start from these; they are not optional polish.
-
-- Reference library: `~/Tools/DevTools/AgentHarness/docs/design-references/` (real-app teardowns per
-  pattern). Read the entries for your screen type before designing.
-- **Rule: no new screen, flow or motion without 2-3 real-app references**, named in the PR body (and
-  here, under Overview, for the product's visual reference). "Looks modern" is not a reference.
-- Already wired by the template, do not regress: edge-to-edge with `safeDrawingPadding()` insets,
-  predictive back (`enableOnBackInvokedCallback` + Compose `BackHandler`), system dark theme,
-  `LocalReducedMotion` from the platform setting (best-effort mapping, see `AppTheme` KDoc), 48dp
-  touch targets and haptics from `kmp-toolkit:designsystem`.
+- Reference library: `~/Tools/DevTools/AgentHarness/docs/design-references/`. No new screen, flow or
+  motion without 2-3 real-app references named in the PR body.
+- Already wired, do not regress: edge-to-edge with `safeDrawingPadding()` insets, predictive back, system dark
+  theme with an in-app override, reduced motion from the platform, 48dp touch targets, haptics.
 
 ## Do's and Don'ts
 
-- Do define the theme once, in one file, and have this file point at it.
 - Do take spacing, radius and duration from the toolkit tokens.
-- Do keep dark mode working: `AppTheme` follows the system; add `ThemeController` only if the app needs an in-app override.
-- Don't copy hex values into this file by hand without reading them from the theme file.
-- Don't ship the template's stock look: replace it with a real direction.
+- Do keep both faces working; every screen has a day and a night baseline in `cmp-shared/screenshots`.
+- Do say what is wrong and what still works in every error state.
+- Don't fetch images from the network. Nothing leaves the device but requests to api.github.com.
+- Don't copy hex values here by hand: read them from `TrovePalette.kt`.
 
 ## Agent notes
 
-- This file is a starter. When a project is created from the template, rewrite it first, then build.
 - The code wins on any value here. If a hex differs, fix this file.
 - Run the `antislop` skill as the filter on any UI diff and report its Delivery Gate result.
+- Regenerate icons and the wordmark with `scripts/brand/gen_brand.py`; never edit `WordmarkData.kt`.
 
 ## Changelog
 
 | Date | Change | Why | Source |
 |---|---|---|---|
 | 2026-10-09 | Initial version, distilled from the code token files and existing design docs | Establish design direction for agents | DESIGN.md rollout |
-
-## Open questions
-
-- TBD: product, audience and visual reference.
-- TBD: dial values for ENERGY, RHYTHM and MOTION.
-- TBD: primary, background, surface and error colour values.
-- TBD: typography families, role mapping and bundled fonts.
-- TBD: app-specific breakpoints and density.
-- TBD: card and floating-layer policy if the app departs from the toolkit default.
-- TBD: shapes if the app defines its own Shapes.
-- TBD: motion beyond the toolkit buckets.
+| 2026-12-10 | Rewritten for Trove: palette, type, identity, motion | The showcase became a product | docs/DESIGN.md |
 
 ## Evolving this file
 

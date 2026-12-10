@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pandalai.githubrepofinder.android"
+    namespace = "com.pandalai.trove.android"
     compileSdk {
         version =
             release(
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pandalai.githubrepofinder.android"
+        applicationId = "com.pandalai.trove"
         minSdk =
             libs.versions.android.minSdk
                 .get()

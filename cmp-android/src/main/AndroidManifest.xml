@@ -16,11 +16,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- githubrepofinder://repo/{owner}/{name} and https://github.com/{owner}/{name}; see nav/DeepLink.kt. -->
+            <!-- trove://repo/{owner}/{name}, the old githubrepofinder:// scheme as an alias, and https://github.com/{owner}/{name}; see nav/DeepLink.kt. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="trove" />
                 <data android:scheme="githubrepofinder" />
             </intent-filter>
         </activity>

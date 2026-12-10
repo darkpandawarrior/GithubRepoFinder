@@ -35,8 +35,9 @@ dependencyResolutionManagement {
 }
 
 // fork.project.name lets customizer.sh rename the whole project in one place.
-rootProject.name = providers.gradleProperty("fork.project.name").getOrElse("GithubRepoFinder")
+rootProject.name = providers.gradleProperty("fork.project.name").getOrElse("Trove")
 
+include(":cmp-brand")
 include(":cmp-shared")
 include(":cmp-android")
 include(":cmp-desktop")

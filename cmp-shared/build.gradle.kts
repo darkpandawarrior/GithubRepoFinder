@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(tk.plugins.ksp)
     alias(tk.plugins.room3)
+    alias(tk.plugins.roborazzi)
 }
 
 room3 {
@@ -31,7 +32,7 @@ kotlin {
     }
 
     android {
-        namespace = "com.pandalai.githubrepofinder.shared"
+        namespace = "com.pandalai.trove.shared"
         compileSdk {
             version =
                 release(
@@ -90,6 +91,7 @@ kotlin {
                     implementation(tk.kotlinx.serialization.json)
                     implementation(tk.kotlinx.collections.immutable)
                     implementation(tk.room3.runtime)
+                    api(project(":cmp-brand"))
                     api("com.siddharth.kmp:result:1.0.0")
                     api("com.siddharth.kmp:common:1.0.0")
                     api("com.siddharth.kmp:mvi-core:1.0.0")
@@ -138,9 +140,19 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(tk.ktor.client.mock)
             implementation(tk.ktor.client.logging)
+            // Screen baselines: every screen rendered on the desktop Compose renderer and diffed against a committed image.
+            implementation(compose.desktop.currentOs)
+            implementation("org.jetbrains.compose.ui:ui-test:${libs.versions.compose.multiplatform.get()}")
+            implementation(tk.roborazzi.compose.desktop)
+            implementation(tk.junit)
         }
     }
 }
+
+// Baselines are written to cmp-shared/screenshots (the tests name their own paths), in the repository and not in build/,
+// so a fresh clone checks against what was reviewed. `./gradlew :cmp-shared:recordRoborazziJvm` writes them;
+// `verifyRoborazziJvm` is the gate and runs in `check`.
+tasks.named("check") { dependsOn("verifyRoborazziJvm") }
 
 // The preview RENDERER, separate from the annotation above. A @Preview in shared code is drawn by
 // the ANDROID preview tooling, so this module needs an Android target and ui-tooling on its Android
@@ -165,11 +177,4 @@ dependencies {
     add("kspWasmJs", tk.room3.compiler)
     add("kspIosArm64", tk.room3.compiler)
     add("kspIosSimulatorArm64", tk.room3.compiler)
-}
-
-// Room also writes the toolkit's own OpOutboxDao_Impl into this module (AppOutboxDao extends OpOutboxDao): a second
-// copy of a class :offline-outbox already ships. Nothing here references it, and Android's dex merge fails on the
-// duplicate, so the JVM-bytecode compilations (Android, desktop) leave it out. Native and wasm klibs tolerate it.
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    exclude("**/offlineoutbox/OpOutboxDao_Impl.kt")
 }
