@@ -62,6 +62,8 @@ Rules:
 - Compact windows get a bottom bar. Medium and expanded windows get a navigation rail through the
   toolkit's `AdaptiveNavigationShell`. A list-detail split for the Trove on expanded windows is a
   stretch goal, not part of v1.
+- Content never grows past 840 dp (`ContentMaxWidth`, the Material expanded breakpoint). Wider windows
+  centre one column of that width beside the rail, so rows and the Repo page keep a readable measure.
 
 ### Deep links
 

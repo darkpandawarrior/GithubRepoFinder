@@ -49,6 +49,9 @@ fun KeyValue(
     }
 }
 
+/** The widest the content column grows: the Material expanded-window breakpoint. Wider windows centre one column of this width. */
+val ContentMaxWidth = 840.dp
+
 fun Int.grouped(): String = toDouble().formatGrouped()
 
 fun Repo.summary(): String = listOfNotNull(language, "${stars.grouped()} stars", "${forks.grouped()} forks").joinToString("  ·  ")

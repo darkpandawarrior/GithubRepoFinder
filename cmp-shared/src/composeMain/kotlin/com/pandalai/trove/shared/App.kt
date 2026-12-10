@@ -2,8 +2,10 @@ package com.pandalai.trove.shared
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -34,6 +37,7 @@ import com.pandalai.trove.shared.theme.AppTheme
 import com.pandalai.trove.shared.theme.ThemeMode
 import com.pandalai.trove.shared.ui.AboutScreen
 import com.pandalai.trove.shared.ui.CompareScreen
+import com.pandalai.trove.shared.ui.ContentMaxWidth
 import com.pandalai.trove.shared.ui.DiscoverScreen
 import com.pandalai.trove.shared.ui.RepoScreen
 import com.pandalai.trove.shared.ui.ResultsScreen
@@ -118,41 +122,47 @@ private fun Shell(
     val openRepo = { owner: String, name: String -> backStack.add(RepoRoute(owner, name)) }
 
     AdaptiveNavigationShell(destinations) {
-        // NavDisplay installs the platform back handler itself; onBack pops one entry and the last one is left to the system.
-        NavDisplay(
-            backStack = backStack,
-            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
-            transitionSpec = { enter togetherWith exit },
-            popTransitionSpec = { enter togetherWith exit },
-            entryProvider =
-                entryProvider<NavKey> {
-                    entry<DiscoverRoute> {
-                        DiscoverScreen(
-                            app,
-                            onSearch = { backStack.add(ResultsRoute(it)) },
-                            onOpen = { openRepo(it.owner.login, it.name) },
-                            onOpenTrove = { select(TroveRoute) },
-                        )
-                    }
-                    entry<ResultsRoute> { key -> ResultsScreen(app, key.query, onOpen = { openRepo(it.owner.login, it.name) }) }
-                    entry<RepoRoute> { key -> RepoScreen(app, key, onOpenTopic = { backStack.add(ResultsRoute(topicQuery(it))) }) }
-                    entry<TroveRoute> {
-                        TroveScreen(
-                            app,
-                            onOpen = { openRepo(it.fullName.substringBefore('/'), it.fullName.substringAfter('/')) },
-                            onCompare = { backStack.add(CompareRoute(it)) },
-                            onDiscover = { select(DiscoverRoute) },
-                        )
-                    }
-                    entry<CompareRoute> { key -> CompareScreen(app, key.names) }
-                    entry<SettingsRoute> { SettingsScreen(app, mode, onMode, onAbout = { backStack.add(AboutRoute) }) }
-                    entry<AboutRoute> { AboutScreen(app, onUnderTheHood = { backStack.add(UnderTheHoodRoute) }) }
-                    entry<UnderTheHoodRoute> { UnderTheHood(onOpen = { backStack.add(ModuleRoute(it)) }) }
-                    entry<ModuleRoute> { key ->
-                        ModuleSpecs.firstOrNull { it.id == key.id }?.content?.invoke(env)
-                            ?: Text("Unknown module ${key.id}")
-                    }
-                },
-        )
+        // Wide windows (desktop, tablets, the web) keep one centred column: a list row that runs 1,200 dp has nowhere for the eye
+        // to return to. The cap is the Material "expanded" breakpoint, so compact and medium windows are untouched.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
+                // NavDisplay installs the platform back handler itself; onBack pops one entry and the last one is left to the system.
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
+                    transitionSpec = { enter togetherWith exit },
+                    popTransitionSpec = { enter togetherWith exit },
+                    entryProvider =
+                        entryProvider<NavKey> {
+                            entry<DiscoverRoute> {
+                                DiscoverScreen(
+                                    app,
+                                    onSearch = { backStack.add(ResultsRoute(it)) },
+                                    onOpen = { openRepo(it.owner.login, it.name) },
+                                    onOpenTrove = { select(TroveRoute) },
+                                )
+                            }
+                            entry<ResultsRoute> { key -> ResultsScreen(app, key.query, onOpen = { openRepo(it.owner.login, it.name) }) }
+                            entry<RepoRoute> { key -> RepoScreen(app, key, onOpenTopic = { backStack.add(ResultsRoute(topicQuery(it))) }) }
+                            entry<TroveRoute> {
+                                TroveScreen(
+                                    app,
+                                    onOpen = { openRepo(it.fullName.substringBefore('/'), it.fullName.substringAfter('/')) },
+                                    onCompare = { backStack.add(CompareRoute(it)) },
+                                    onDiscover = { select(DiscoverRoute) },
+                                )
+                            }
+                            entry<CompareRoute> { key -> CompareScreen(app, key.names) }
+                            entry<SettingsRoute> { SettingsScreen(app, mode, onMode, onAbout = { backStack.add(AboutRoute) }) }
+                            entry<AboutRoute> { AboutScreen(app, onUnderTheHood = { backStack.add(UnderTheHoodRoute) }) }
+                            entry<UnderTheHoodRoute> { UnderTheHood(onOpen = { backStack.add(ModuleRoute(it)) }) }
+                            entry<ModuleRoute> { key ->
+                                ModuleSpecs.firstOrNull { it.id == key.id }?.content?.invoke(env)
+                                    ?: Text("Unknown module ${key.id}")
+                            }
+                        },
+                )
+            }
+        }
     }
 }
