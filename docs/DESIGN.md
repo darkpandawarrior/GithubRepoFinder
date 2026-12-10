@@ -111,7 +111,7 @@ Section order, top to bottom:
 1. Header: monogram tile (owner initials on a tint from the name; no network images, so nothing leaks
    and nothing is missing offline), `owner / name`, description.
 2. Actions: Keep (primary) or Kept (tonal, tap to remove), Open on GitHub (outlined).
-3. Numbers: stars, forks, open issues, watchers, with figures in the mono face.
+3. Numbers: stars, forks, open issues and the time of the last push, with figures in the mono face.
 4. Topics: chips. A tap runs the topic search.
 5. Languages: a segmented bar and a legend with percentages and names. The bar has a text
    alternative for screen readers.
@@ -324,7 +324,8 @@ a raw status code without words.
 
 - Unit tests: trending query builder and window arithmetic, the in-memory cache, the core-API limiter,
   shelf and note actions, the compare model and its leader rules, deep-link parsing for both schemes,
-  README truncation, language ramp stability.
+  README truncation, language ramp stability, the palette contrast ratios stated above, and the
+  database migration from the showcase build.
 - Roborazzi baselines in light and dark for Discover, Results, Repo, Trove, Compare, Settings, About
   and Under the hood, plus the empty, offline and error variants of Discover, Repo and Trove.
 - Gate: `./gradlew assemble check`, with the watchOS simulator test excluded because the machine
