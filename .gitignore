@@ -1,45 +1,23 @@
-# Gradle files
-.gradle
 .gradle/
 build/
-
-
-# Local configuration file (sdk path, etc)
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
 local.properties
-/local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.apk
-output.json
-
-# IntelliJ
-*.iml
 .idea/
-/.idea/caches
-/.idea/libraries
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+*.iml
+.DS_Store
 
-# Keystore files
+# Secrets — never commit (see scripts/setup-secrets.sh)
+keystore.properties
 *.jks
 *.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
+secrets.properties
 
 # Code knowledge graph (graphify). Derived, rebuildable, and large; it also mirrors every
 # symbol name in the repo, so it is never committed. Rebuild: node ~/Tools/DevTools/AgentHarness/scripts/graph.mjs build
 graphify-out/
 
-# Agent tooling (local only)
-AGENTS.md
+# Local agent instructions (not part of the template)
+/AGENTS.md
+/CLAUDE.md
