@@ -12,16 +12,20 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.pandalai.trove.shared.App
 import com.pandalai.trove.shared.AppContainer
 import com.pandalai.trove.shared.data.CommitLine
 import com.pandalai.trove.shared.data.SavedRepo
 import com.pandalai.trove.shared.data.Snapshot
 import com.pandalai.trove.shared.github.Owner
 import com.pandalai.trove.shared.github.Repo
+import com.pandalai.trove.shared.nav.DiscoverRoute
 import com.pandalai.trove.shared.nav.RepoRoute
+import com.pandalai.trove.shared.nav.TroveRoute
 import com.pandalai.trove.shared.platform.MemoryServices
 import com.pandalai.trove.shared.theme.AppTheme
 import com.pandalai.trove.shared.theme.ThemeMode
@@ -68,7 +72,7 @@ class ScreenBaselines {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        github.on("/search/repositories", Reply.Json(searchPage(48_213, *kept.map { it.fullName }.toTypedArray())))
+        github.on("/search/repositories", Reply.Json(searchJson()))
         github.on("/repos/JetBrains/compose-multiplatform", Reply.Json(repoJson(kept[0])))
         github.on("/repos/JetBrains/compose-multiplatform/readme", Reply.Text(README))
         github.on(
@@ -108,6 +112,9 @@ class ScreenBaselines {
         """{"id":${r.id},"name":"${r.name}","full_name":"${r.fullName}","owner":{"login":"${r.owner.login}"},"description":"${r.description}",
 "stargazers_count":${r.stars},"forks_count":${r.forks},"language":"${r.language}","html_url":"${r.htmlUrl}","topics":["compose","kotlin-multiplatform","android","ios"],
 "open_issues_count":${r.openIssues},"pushed_at":"${r.pushedAt}","created_at":"${r.createdAt}","license":{"spdx_id":"Apache-2.0","name":"Apache License 2.0"}}"""
+
+    /** A search page of the same four repositories, with their real descriptions and numbers. */
+    private fun searchJson() = """{"total_count":48213,"incomplete_results":false,"items":[${kept.joinToString(",") { repoJson(it) }}]}"""
 
     private fun keepAll(withSnapshot: Boolean = true) =
         runBlocking {
@@ -153,8 +160,11 @@ class ScreenBaselines {
         dark: Boolean,
         fontScale: Float = 1f,
         ready: List<String> = emptyList(),
+        size: IntSize = Phone,
+        density: Float = PhoneDensity,
         content: @Composable () -> Unit,
-    ) = runDesktopComposeUiTest(width = 540, height = 1110) {
+    ) = runDesktopComposeUiTest(width = size.width, height = size.height) {
+        darkNow = dark
         val owner =
             object : ViewModelStoreOwner {
                 override val viewModelStore = ViewModelStore()
@@ -163,7 +173,7 @@ class ScreenBaselines {
             CompositionLocalProvider(
                 LocalViewModelStoreOwner provides owner,
                 LocalClock provides { pinned },
-                LocalDensity provides Density(1.5f, fontScale),
+                LocalDensity provides Density(density, fontScale),
             ) {
                 AppTheme(variant = null, dark = dark, reducedMotion = true) {
                     Surface(Modifier.fillMaxSize()) { content() }
@@ -195,13 +205,15 @@ class ScreenBaselines {
         name: String,
         ready: List<String> = emptyList(),
         fontScale: Float = 1f,
+        size: IntSize = Phone,
+        density: Float = PhoneDensity,
         seed: () -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         listOf(false, true).forEach { dark ->
             setUp()
             seed()
-            shoot(name, dark = dark, fontScale = fontScale, ready = ready, content = content)
+            shoot(name, dark = dark, fontScale = fontScale, ready = ready, size = size, density = density, content = content)
         }
     }
 
@@ -219,6 +231,31 @@ class ScreenBaselines {
             github.on("/search/repositories", Reply.Offline)
             preloadDiscover()
         }) { DiscoverScreen(app, onSearch = {}, onOpen = {}, onOpenTrove = {}) }
+    }
+
+    // Desktop-sized renders of the whole shell, for the README: the same code the desktop window runs, at window size.
+    @Test
+    fun desktopTrove() {
+        both("desktop-trove", ready = listOf("Your Trove"), size = Wide, density = 1f, seed = { keepAll() }) {
+            App(app, listOf(TroveRoute), systemDark = darkNow)
+        }
+    }
+
+    @Test
+    fun desktopDiscover() {
+        both("desktop-discover", ready = listOf("okhttp"), size = Wide, density = 1f, seed = {
+            keepAll()
+            preloadDiscover()
+        }) {
+            App(app, listOf(DiscoverRoute), systemDark = darkNow)
+        }
+    }
+
+    @Test
+    fun desktopRepo() {
+        both("desktop-repo", ready = listOf("Saved copy"), size = Wide, density = 1f, seed = { keepAll() }) {
+            App(app, listOf(RepoRoute("JetBrains", "compose-multiplatform")), systemDark = darkNow)
+        }
     }
 
     @Test
@@ -301,7 +338,12 @@ class ScreenBaselines {
         both("under-the-hood", ready = listOf("Under the hood")) { UnderTheHood(onOpen = {}) }
     }
 
+    private var darkNow = false
+
     private companion object {
+        val Phone = IntSize(540, 1110)
+        val Wide = IntSize(1280, 800)
+        const val PhoneDensity = 1.5f
         const val FontSettleMillis = 1_200L
         const val ReadyTimeoutMillis = 15_000L
         const val PollMillis = 100L

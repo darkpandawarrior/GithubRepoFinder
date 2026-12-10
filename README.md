@@ -1,8 +1,15 @@
-# GithubRepoFinder
+<p align="center">
+  <img src="docs/media/brand/trove-wordmark-light.svg#gh-light-mode-only" alt="Trove" height="56">
+  <img src="docs/media/brand/trove-wordmark-dark.svg#gh-dark-mode-only" alt="Trove" height="56">
+</p>
 
-Search GitHub repositories, save the ones you like, and see every module of [kmp-toolkit](https://github.com/darkpandawarrior/kmp-toolkit) used for real on a screen. One Kotlin Multiplatform codebase with a shared Compose UI on Android, Desktop, iOS and the browser.
+<p align="center"><b>Keep the GitHub repositories you want to come back to, and read them with no signal.</b></p>
 
-It started in 2023 as a View-based Android app that searched GitHub. That code is gone. What is kept from it is the knowledge about the API: the paging, the sort options and the limits (1,000 results per search, 10 searches a minute without a token). Everything else is a fresh fork of the app template.
+<p align="center">
+  <img src="docs/media/hero.png" alt="Trove on Android in day and night: Discover, a repository page, and the Trove" width="900">
+</p>
+
+Trove finds repositories, lets you read them properly, and keeps the ones you choose on your device with their README, so you can open them again on a plane. There is no account, no sign-in and no server of ours. It runs on Android, iOS, desktop and the web from one Kotlin Multiplatform codebase.
 
 <!-- AUTOGEN:versions -->
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)
@@ -10,94 +17,79 @@ It started in 2023 as a View-based Android app that searched GitHub. That code i
 ![Gradle](https://img.shields.io/badge/Gradle-9.9.3-02303A?logo=gradle&logoColor=white)
 <!-- /AUTOGEN:versions -->
 
-It is the app-shaped member of a small family. [kmp-toolkit](https://github.com/darkpandawarrior/kmp-toolkit) holds the reusable libraries, [kmp-build-logic](https://github.com/darkpandawarrior/kmp-build-logic) holds the Gradle convention plugins, and this repo holds the app that wires both together. Both are git submodules under `external/`. Gradle needs an included build's plugin versions to match the root's, which is why all three repos move to the same Kotlin, Compose and AGP versions together.
+## The loop
 
-## What is in it
+**1. Discover.** Trending repositories for today, this week or this month, by language, plus a grid of topics and plain search. Trending here means repositories created in that window, ranked by stars, because GitHub's search cannot rank by stars gained. The screen says so.
 
-Four tabs, built on Navigation 3.
+**2. Keep.** A repository page with the README rendered, a language bar, the last five commits, topics and the numbers. One press on Keep stores the repository, its README and its commits on the device. Put it on a shelf (To read, To try, Reference, or your own) and write a note.
 
-| Tab | What it does |
+**3. Come back offline.** Your Trove opens with no connection. Everything you kept is readable, shelves and notes still edit, and you can put two or three side by side in Compare. A star that needs GitHub waits in a visible queue instead of being lost.
+
+<p align="center">
+  <img src="docs/media/shots/discover-light.png" alt="Discover: trending repositories this week" width="270">
+  <img src="docs/media/shots/repo-kept-light.png" alt="A kept repository with its shelf, note and saved copy" width="270">
+  <img src="docs/media/shots/trove-light.png" alt="The Trove, readable with no connection" width="270">
+</p>
+
+## Platforms
+
+| Platform | How |
 |---|---|
-| Search | Anonymous search, 10 results a page, sort by stars, forks or recent updates, a live count of the 10-a-minute budget, a notice at the 1,000-result cap |
-| Saved | Repositories you kept on this device. Saving is local first: the row and its outbox entry are written in one transaction and drained by `:offline-sync` |
-| Modules | One live screen per toolkit module (16), including `store`, `netlog`, `charts`, `auth`, `biometric`, `secure-store` and `device-integrity`, which had no consumer before this app |
-| Settings | Starring on GitHub, off by default, and the GitHub token you supply yourself |
+| Android | `./gradlew :cmp-android:assembleDebug` and install the APK |
+| Desktop (macOS, Windows, Linux) | `./gradlew :cmp-desktop:run` |
+| iOS | `open cmp-ios/iosApp.xcodeproj` and run from Xcode |
+| Web | `./gradlew :cmp-web:wasmJsBrowserDevelopmentRun` |
 
-Starring a repository on GitHub needs a personal access token you create and paste into Settings, plus the starring switch turned on. Without both, a star stays in the outbox and shows as waiting. Search never sends the token.
+There are no store listings or hosted builds yet. You need JDK 25 and a clone with submodules: `git clone --recurse-submodules https://github.com/darkpandawarrior/Trove.git`.
 
-A link opens a repository: `githubrepofinder://repo/{owner}/{name}` (Android and desktop `--args`), or `https://github.com/{owner}/{name}` on the web build's path. The Modules tab lists the toolkit modules this app does not use, with the reason for each.
+<p align="center">
+  <img src="docs/media/shots/desktop-trove-light.png" alt="Trove in a desktop window, day" width="440">
+  <img src="docs/media/shots/desktop-trove-dark.png" alt="Trove in a desktop window, night" width="440">
+</p>
 
-## Run it
+The pictures on this page are renders of the real screens, produced by the same Compose code the apps run, not mock-ups. They are the repository's screenshot tests.
 
-Clone with submodules, or run `git submodule update --init --recursive` in an existing checkout. You need JDK 25 (CI uses 25 and the daemon is pinned to Amazon's Corretto 25).
+## Privacy
 
-```bash
-git clone --recurse-submodules https://github.com/darkpandawarrior/GithubRepoFinder.git
-cd GithubRepoFinder
+- No account, no analytics, no crash reporter, no ads.
+- The only host Trove talks to is `api.github.com`. No images are fetched, so nothing about what you look at reaches a third party.
+- What you keep is stored on your device.
+- Starring on GitHub is off by default. It needs a switch in Settings and a personal access token that you create and paste in yourself. The token is used for starring and nothing else, not even for reading.
+- Trove counts its own requests against GitHub's free limits (10 searches a minute, 60 other requests an hour) and shows what is left in Settings, so a limit never arrives as a surprise error.
 
-./gradlew :cmp-desktop:run                       # desktop app
-./gradlew :cmp-android:assembleDebug             # Android APK
-./gradlew :cmp-web:wasmJsBrowserDevelopmentRun   # web app on localhost, live reload
-open cmp-ios/iosApp.xcodeproj                    # iOS, run from Xcode (it builds :cmp-ios first)
-```
+## When there is no connection
 
-There is no hosted demo and no store listing.
+<p align="center">
+  <img src="docs/media/shots/discover-offline-light.png" alt="Discover with no connection says so and points to the Trove" width="270">
+  <img src="docs/media/shots/repo-offline-light.png" alt="An unkept repository with no connection says what it needs" width="270">
+</p>
 
-## Layout
+Offline is a state with words, not an error. Discover says Trending needs the network and everything you kept does not. A repository you never kept says what it needs. One you kept opens in full.
 
-| Module | Role |
-|---|---|
-| `:cmp-shared` | `App()`, the screens, the GitHub client, the saved-repository store and its sync adapter |
-| `:cmp-android` | `MainActivity` builds the object graph with Android Keystore, biometric and Room, then calls `App()` |
-| `:cmp-desktop` | `main()` opens a `Window { App() }` on a file-backed SQLite database |
-| `:cmp-web` | `main()` calls `ComposeViewport`, with SQLite in a Web Worker on OPFS |
-| `:cmp-ios` | the Gradle umbrella that exports `:cmp-shared` as one static `ComposeApp.framework` and owns `MainViewController()` |
+## How it is built
 
-Each shell builds the pieces only it can (the database, the keystore and biometric modules) and passes them in as `PlatformServices`. The shared UI never names a platform.
+Trove is the showcase app of [kmp-toolkit](https://github.com/darkpandawarrior/kmp-toolkit), a set of Kotlin Multiplatform libraries, and is built on [kmp-build-logic](https://github.com/darkpandawarrior/kmp-build-logic) conventions.
 
-kmp-toolkit is consumed as a composite build (`includeBuild("external/kmp-toolkit")`), not from Maven, so the app always runs the toolkit commit its submodule pins.
-
-### Targets
-
-| Target | Compose UI | Notes |
-|---|---|---|
-| Android | yes | `:cmp-android:assembleDebug` |
-| Desktop (JVM) | yes | `:cmp-desktop:run` |
-| `iosArm64`, `iosSimulatorArm64` | yes | `:cmp-ios` builds the framework |
-| `wasmJs` | yes | `:cmp-web:wasmJsBrowserDevelopmentRun` |
-| `iosX64` | no | declared as a bare Kotlin/Native target, no Compose artifacts for it |
-| `watchosArm64`, `watchosSimulatorArm64` | no | same: shared non-UI code only |
-
-The UI lives in a `composeMain` source set, wired only to the targets Compose Multiplatform supports. To add a target, make its main source set `dependsOn(composeMain)` (see `cmp-shared/build.gradle.kts`) and add a shell that calls `App()`. If Compose does not publish for it, it still gets `commonMain` for non-UI code.
-
-## Make it yours
+- **Shared UI.** Compose Multiplatform with Navigation 3, one `App()` for all four platforms. The shells only build what a platform alone can (database, keystore, biometric).
+- **Local first.** Keeping, shelving and noting write a Room 3 row and an outbox entry in one transaction, drained by the toolkit's `offline-sync` engine. Starring is the only operation that ever leaves the device.
+- **Design system.** The toolkit's palette layer fed with Trove's own day and night specs (verdigris on warm stone), Space Grotesk and JetBrains Mono, one motion scale with reduced-motion support. The spec is [docs/DESIGN.md](docs/DESIGN.md); contrast ratios are pinned by a test.
+- **Tests.** ViewModel, repository, query, migration and compare tests on the JVM against real SQLite, plus a Roborazzi baseline for every screen in day and night.
+- **Under the hood.** Settings, then About, then Under the hood opens sixteen live screens, one per toolkit module Trove uses, including `store`, `netlog`, `charts`, `auth`, `biometric`, `secure-store` and `device-integrity`, which had no consumer before this app. Each one is a proof that the module works, not a description of it.
 
 ```bash
-scripts/customizer.sh --package com.acme.myapp --name "My App"
+./gradlew :cmp-shared:jvmTest                  # logic and SQLite tests
+./gradlew :cmp-shared:recordRoborazziJvm       # rewrite the screen baselines
+./gradlew assemble check                       # what CI runs (macOS runner)
 ```
 
-This rewrites the Kotlin package, the Android `applicationId`, the project name and the iOS bundle identifier in `project.pbxproj`, and moves the source directories to match. It touches every text file, not an extension list, and exits non-zero if a template identifier is left behind. Read the diff and rebuild.
+Layout: `:cmp-shared` (screens, GitHub client, store), `:cmp-brand` (theme, typefaces, gem and wordmark), and one shell per platform: `:cmp-android`, `:cmp-desktop`, `:cmp-web`, `:cmp-ios`. Decisions and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Checks
+Deep links: `trove://repo/{owner}/{name}`, `trove://trove`, `trove://discover`, `trove://settings`. The old `githubrepofinder://` scheme still works, and so does `https://github.com/{owner}/{name}`. iOS has no URL handler yet.
 
-```bash
-./gradlew :cmp-shared:jvmTest     # the GitHub client, limiter, deep links, and the saved store against real SQLite
-./gradlew detekt ktlintCheck      # quality half of the gate
-./gradlew assemble check          # what CI runs (macOS runner, Apple targets need it)
-```
+## Origin
 
-The version badges above are generated. `scripts/gen-readme.sh` rewrites the span between the `AUTOGEN:versions` markers from `gradle/libs.versions.toml` and the Gradle wrapper, and CI fails if the committed README differs.
-
-detekt and ktlint apply to every module from the root build and run under `check`. UX standards (edge-to-edge, predictive back, dark theme, reduced motion) are in [DESIGN.md](DESIGN.md).
-
-## Not done yet
-
-- Deep links on iOS (no URL scheme in the Xcode project) and a deep link path on the desktop other than the first argument.
-- Starring with a token held in the browser: the web build keeps the token in memory only, on purpose.
-- Compose UI for `iosX64` and watchOS, blocked on Compose Multiplatform publishing artifacts.
-
-Case study for the whole family: [cv-siddharth.vercel.app/project/kmp-family](https://cv-siddharth.vercel.app/project/kmp-family).
+Trove began in 2023 as a small View-based Android app called GithubRepoFinder that searched GitHub; it was rebuilt from scratch in December 2026 and renamed.
 
 ## Licence
 
-GPL-3.0, see `LICENSE`. This repository was GPL-3.0 before the rebuild and stays so.
+GPL-3.0, see `LICENSE`. Fonts are under the SIL Open Font License (`cmp-brand/LICENSES`).
