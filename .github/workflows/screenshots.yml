@@ -27,14 +27,18 @@ jobs:
       - name: Runner
         run: sw_vers; uname -a
       - name: Record baselines on the runner
-        run: ./gradlew :cmp-shared:recordRoborazziJvm --no-daemon
+        run: ./gradlew :cmp-shared:recordRoborazziJvm --no-daemon --continue
       - name: Record a second time (determinism within one runner)
+        if: always()
         run: |
           mkdir -p /tmp/first && cp cmp-shared/screenshots/*.png /tmp/first/
           ./gradlew :cmp-shared:recordRoborazziJvm --no-daemon --rerun-tasks
           for f in /tmp/first/*.png; do cmp -s "$f" "cmp-shared/screenshots/$(basename "$f")" || echo "NONDETERMINISTIC $(basename "$f")"; done
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: ci-baselines
-          path: cmp-shared/screenshots/*.png
+          path: |
+            cmp-shared/screenshots/*.png
+            cmp-shared/build/test-results/jvmTest/*.xml
           retention-days: 3
