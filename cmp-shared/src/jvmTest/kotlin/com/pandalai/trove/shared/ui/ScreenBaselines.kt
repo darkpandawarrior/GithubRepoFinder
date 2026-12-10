@@ -30,6 +30,7 @@ import com.pandalai.trove.shared.platform.MemoryServices
 import com.pandalai.trove.shared.theme.AppTheme
 import com.pandalai.trove.shared.theme.ThemeMode
 import com.siddharth.kmp.offlinesync.Clock
+import io.github.takahirom.roborazzi.RoborazziOptions
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,6 +49,7 @@ import kotlin.time.Instant
 /**
  * One baseline per screen, in day and night, on the desktop Compose renderer. They are written with
  * `recordRoborazziJvm` and checked by `verifyRoborazziJvm`, which `check` runs. Time is pinned so "3 days ago" stays put.
+ * Record them on the CI runner (Actions, Screenshots, Run workflow), not on a laptop: see [LocalDrift].
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ScreenBaselines {
@@ -197,6 +199,7 @@ class ScreenBaselines {
         waitForIdle()
         onRoot().captureRoboImage(
             "screenshots/$name-${if (dark) "dark" else "light"}${if (fontScale != 1f) "-x${fontScale.toInt()}" else ""}.png",
+            roborazziOptions = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = changeThreshold)),
         )
     }
 
@@ -340,10 +343,20 @@ class ScreenBaselines {
 
     private var darkNow = false
 
+    /** Exact on CI, where the baselines were drawn. Off CI, see [LocalDrift]. */
+    private val changeThreshold = if (System.getProperty("trove.exactBaselines") == "true") 0f else LocalDrift
+
     private companion object {
         val Phone = IntSize(540, 1110)
         val Wide = IntSize(1280, 800)
         const val PhoneDensity = 1.5f
+
+        /**
+         * Share of pixels that may differ when the baselines are checked off CI. Measured 2026-12-10, the CI runner (macOS 26.7,
+         * arm64) against the Mac the first baselines came from (macOS 27): 34 images, 0.05% to 0.21% of pixels differ, by at
+         * most 62 of 255 on a channel, and no image changes size. 0.25% passes that. CI itself allows nothing.
+         */
+        const val LocalDrift = 0.0025f
         const val FontSettleMillis = 1_200L
         const val ReadyTimeoutMillis = 15_000L
         const val PollMillis = 100L
