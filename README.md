@@ -14,7 +14,7 @@ Trove finds repositories, lets you read them properly, and keeps the ones you ch
 <!-- AUTOGEN:versions -->
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)
 ![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.13.0-4285F4?logo=jetpackcompose&logoColor=white)
-![Gradle](https://img.shields.io/badge/Gradle-9.9.3-02303A?logo=gradle&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A?logo=gradle&logoColor=white)
 <!-- /AUTOGEN:versions -->
 
 ## The loop
